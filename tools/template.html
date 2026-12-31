@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC / 皮肤对照簿</title>
+<style>
+*{box-sizing:border-box}body{max-width:1350px;margin:auto;padding:3.2vw;background:#f6f4ed;color:#282e29;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,aside,footer,.title{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem}
+header,.title{justify-content:space-between}h1{font-size:clamp(25px,3vw,39px);margin:0;letter-spacing:.06em}small,footer{color:#655f56;font-size:13px}a{color:#355747;text-underline-offset:4px}nav,aside{border-top:1px solid #b5b6ab;padding:12px 0}nav{margin-top:20px;gap:5px}aside{gap:9px 15px}
+button,select{font:inherit;padding:4px 10px;border:1px solid #b5b6ab;cursor:pointer;background:transparent;color:inherit;border-radius:2px}
+nav button{border-color:transparent}button:hover,select:hover{border-color:#48725d}button[aria-pressed=true]{background:#2e5142;color:white}
+input{accent-color:#345a49;vertical-align:middle}label{cursor:pointer;white-space:nowrap}main{display:grid;gap:18px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+article{min-width:0;border-top:2px solid #84867b;padding:8px 0}article:first-child{border-color:#426451}
+.frame{background:#e6e4dd;text-align:center;padding:8px 0;margin:10px 0}article:first-child .frame{background:#d6e1d7}.night .frame{background:#303436!important}
+canvas{max-width:100%;width:215px;height:auto;image-rendering:pixelated;vertical-align:middle}.mini canvas{width:60px}
+p{margin:9px 0 12px;line-height:1.8}strong{font-size:17px}.title{gap:0 6px}.title small{letter-spacing:.08em}
+footer{margin-top:24px;padding:12px 0;border-top:1px solid #b5b6ab}select{max-width:100%}#pair{margin:2px 0 16px}#pair[hidden]{display:none}
+@media(max-width:960px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}body{font-size:14px}strong{font-size:15px}nav button{padding:3px 7px}}
+@media(max-width:570px){main{gap:10px}.title{display:block}.title small{display:block}aside{gap:6px}p{font-size:13px}canvas{width:158px}}
+</style>
+<header><h1>皮肤对照簿</h1><small>MINECRAFT　 /　 64 × 64　　 收藏 08　 候选 16</small></header>
+<nav id="groups"></nav>
+<aside><button id="front">正面</button><button id="back">背面</button><label>转向 <input id="angle" type="range" min="-180" max="180" value="0"></label><output id="deg">0°</output>
+<span>外层</span><label><input type="checkbox" checked id="b1">头</label><label><input type="checkbox" checked id="b2">衣</label><label><input type="checkbox" checked id="b4">袖</label><label><input type="checkbox" checked id="b8">裤</label>
+<label><input id="night" type="checkbox">深色底</label><label><input id="mini" type="checkbox">远看</label></aside>
+<div id="pair" hidden><select id="left" aria-label="左侧"></select>　与　<select id="right" aria-label="右侧"></select></div>
+<main id="grid"></main><footer>同一组同步转向。可用左右方向键切组，点击来源查看原页面。未署名条目的作者待核实。贴图仅供个人对照，公开使用前请核对作者授权。</footer>
+<script>
+const rows=__DATA__,models=[], $=s=>document.getElementById(s)
+function model(im,w){
+ let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d');g.drawImage(im,0,0)
+ let px=g.getImageData(0,0,64,64).data,faces=[]
+ function box(x,y,W,H,D,u,v,U,V){
+  for(let l=0;l<2;l++){
+   let k=l?(D===8 ? .5 : .25):0,half=W/2+k,z=D/2+k,tx=l?U:u,ty=(l?V:v)+D
+   for(let [x1,z1,x2,z2,du,width] of [[-half,z,half,z,D,W],[half,z,half,-z,D+W,D],[half,-z,-half,-z,D*2+W,W],[-half,-z,-half,z,0,D]])
+    faces.push({arm:Math.abs(x)>4,x1:x1+x,z1,x2:x2+x,z2,u:tx+du,v:ty,width,H,y:y-k,h:H+2*k,l})
+  }
+ }
+ box(0,0,8,8,8,0,0,32,0);box(0,8,8,12,4,16,16,16,32)
+ box(-4-w/2,8,w,12,4,40,16,40,32);box(4+w/2,8,w,12,4,32,48,48,48)
+ box(-2,20,4,12,4,0,16,0,32);box(2,20,4,12,4,16,48,0,48)
+ return {px,faces}
+}
+function draw(canvas,i,ang,outer){
+ let {px,faces}=models[i],ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,sc=H/36,rad=ang*Math.PI/180,C=+Math.cos(rad).toFixed(12),S=+Math.sin(rad).toFixed(12)
+ let buf=ctx.createImageData(W,H),dst=buf.data
+ for(let x=0;x<W;x++){
+  let q=(x+.5-W/2)/sc,parts=[]
+  for(let f of faces){
+   if(f.l && !(outer & (f.y<1?1:f.y>18?8:f.arm?4:2)))continue
+   let a=C*f.x1-S*f.z1,b=C*f.x2-S*f.z2
+   if(b-a<1e-6||q<a||q>=b)continue
+   let t=(q-a)/(b-a),d=S*(f.x1+t*(f.x2-f.x1))+C*(f.z1+t*(f.z2-f.z1))
+   parts.push({f,d,u:f.u+Math.floor(t*f.width)})
+  }
+  parts.sort((a,b)=>a.d-b.d)
+  for(let {f,u} of parts){
+   let y0=(f.y+2)*sc,y1=y0+f.h*sc
+   for(let y=Math.ceil(y0-.5);y+.5<y1;y++){
+    let v=f.v+Math.floor((y+.5-y0)*f.H/(y1-y0)),p=(v*64+u)*4,o=(y*W+x)*4,A=f.l?px[p+3]/255:1
+    if(!A)continue
+    let B=(1-A)*dst[o+3]/255
+    for(let j=0;j<3;j++)dst[o+j]=(A*px[p+j]+B*dst[o+j])/(A+B)
+    dst[o+3]=255*(A+B)
+   }
+  }
+ }
+ ctx.putImageData(buf,0,0)
+}
+
+
+
+const groups=[['收藏 A',[0,1,2,3,4]],['收藏 B',[0,5,6,7,8]],...Array.from({length:8},(_,k)=>['对照 '+rows[k+1].id,[0,k+1,9+2*k,10+2*k]]),['自由配对',[]]]
+let active=2,visible=[]
+function paint(){
+ const a=+$('angle').value,mask=[1,2,4,8].reduce((m,b)=>m+($('b'+b).checked?b:0),0)
+ $('deg').textContent=a+'°'
+ $('grid').className=($('night').checked?'night ':'')+($('mini').checked?'mini':'')
+ visible.forEach(([c,i])=>{if(models[i])draw(c,i,a,mask)})
+}
+function el(tag,parent,txt){let e=document.createElement(tag);if(txt)e.textContent=txt;parent.appendChild(e);return e}
+function show(k){
+ active=k;const pair=k===groups.length-1,ids=(pair?[+$('left').value,+$('right').value]:groups[k][1]).filter(i=>rows[i])
+ $('pair').hidden=!pair
+ Array.from($('groups').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))
+ let grid=$('grid');grid.replaceChildren();grid.style.setProperty('--n',ids.length);visible=[]
+ for(const i of ids){
+  let r=rows[i],box=el('article',grid),top=el('div',box);top.className='title'
+  el('strong',top,r.id+'　'+r.name);el('small',top,i===0?'参考':i<=8?'已收藏':'候选')
+  let frame=el('div',box);frame.className='frame'
+  if(r.png){let c=el('canvas',frame);c.width=300;c.height=540;c.setAttribute('aria-label',r.name);visible.push([c,i])}
+  else el('p',frame,'未载入贴图')
+  if(r.url){let a=el('a',box,'来源 ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';el('small',box,'　'+(r.author||new URL(r.url).hostname))}
+  el('p',box,r.note)
+  if(r.png){let d=el('a',box,'保存 PNG');d.href=r.png;d.download=r.id+'.png'}
+ }
+ paint()
+}
+for(let key of ['left','right']){
+ rows.forEach((r,i)=>{if(r)el('option',$(key),r.id+' '+r.name).value=i})
+ $(key).value=key==='left'?1:9;$(key).onchange=()=>show(active)
+}
+groups.forEach(([name],k)=>{el('button',$('groups'),name).onclick=()=>show(k)})
+for(let id of ['angle','b1','b2','b4','b8','night','mini'])$(id).oninput=paint
+$('front').onclick=()=>{$('angle').value=0;paint()};$('back').onclick=()=>{$('angle').value=180;paint()}
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return
+ if(['ArrowLeft','ArrowRight'].includes(e.key))show((active+(e.key==='ArrowLeft'?-1:1)+groups.length)%groups.length)})
+rows.forEach((r,i)=>{if(!r?.png)return;let im=new Image();im.onload=()=>{models[i]=model(im,r.arms);if(visible.some(x=>x[1]===i))paint()};im.src=r.png})
+show(active)
+</script></html>

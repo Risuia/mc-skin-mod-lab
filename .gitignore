@@ -1,0 +1,5 @@
+local/
+*.png
+*.zip
+*.html
+!tools/template.html
