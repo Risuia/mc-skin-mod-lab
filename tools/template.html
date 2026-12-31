@@ -16,7 +16,7 @@ footer{margin-top:24px;padding:12px 0;border-top:1px solid #b5b6ab}select{max-wi
 @media(max-width:960px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}body{font-size:14px}strong{font-size:15px}nav button{padding:3px 7px}}
 @media(max-width:570px){main{gap:10px}.title{display:block}.title small{display:block}aside{gap:6px}p{font-size:13px}canvas{width:158px}}
 </style>
-<header><h1>皮肤对照簿</h1><small>MINECRAFT　 /　 64 × 64　　 收藏 08　 候选 16</small></header>
+<header><h1>皮肤对照簿</h1><small>MINECRAFT　 /　 64 × 64　　 收藏 08　 候选 11　 设计参考 01</small></header>
 <nav id="groups"></nav>
 <aside><button id="front">正面</button><button id="back">背面</button><label>转向 <input id="angle" type="range" min="-180" max="180" value="0"></label><output id="deg">0°</output>
 <span>外层</span><label><input type="checkbox" checked id="b1">头</label><label><input type="checkbox" checked id="b2">衣</label><label><input type="checkbox" checked id="b4">袖</label><label><input type="checkbox" checked id="b8">裤</label>
@@ -69,7 +69,12 @@ function draw(canvas,i,ang,outer){
 
 
 
-const groups=[['收藏 A',[0,1,2,3,4]],['收藏 B',[0,5,6,7,8]],...Array.from({length:8},(_,k)=>['对照 '+rows[k+1].id,[0,k+1,9+2*k,10+2*k]]),['自由配对',[]]]
+const groups=[['收藏 A',[0,1,2,3,4]],['收藏 B',[0,5,6,7,8]]]
+for(const c of rows.filter(r=>r?.status==='collection')){
+ const matches=rows.filter(r=>r?.status==='candidate'&&r.compareWith===c.id)
+ if(matches.length)groups.push(['对照 '+c.id,[0,+c.id,...matches.map(r=>+r.id)]])
+}
+groups.push(['23 · 构思与层次',[0,8,23]],['自由配对',[]])
 let active=2,visible=[]
 function paint(){
  const a=+$('angle').value,mask=[1,2,4,8].reduce((m,b)=>m+($('b'+b).checked?b:0),0)
@@ -85,7 +90,7 @@ function show(k){
  let grid=$('grid');grid.replaceChildren();grid.style.setProperty('--n',ids.length);visible=[]
  for(const i of ids){
   let r=rows[i],box=el('article',grid),top=el('div',box);top.className='title'
-  el('strong',top,r.id+'　'+r.name);el('small',top,i===0?'参考':i<=8?'已收藏':'候选')
+  el('strong',top,r.id+'　'+r.name);el('small',top,i===0?'参考':({collection:'已收藏',candidate:'候选',concept:'设计参考'})[r.status])
   let frame=el('div',box);frame.className='frame'
   if(r.png){let c=el('canvas',frame);c.width=300;c.height=540;c.setAttribute('aria-label',r.name);visible.push([c,i])}
   else el('p',frame,'未载入贴图')

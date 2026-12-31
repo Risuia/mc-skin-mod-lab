@@ -11,7 +11,8 @@ function load(name,sha){
  return 'data:image/png;base64,'+b.toString('base64')
 }
 const ref=load('00')
-const data=[ref?{name:'原款',id:'00',arms:process.argv[4]==='4'?4:3,png:ref,note:'切换外层看发尾、领口与下摆。用自由配对单独比较任意两款。'}:null,...rows.map(r=>({...r,png:load(r.id,r.sha256)}))]
+const data=[ref?{name:'原款',id:'00',arms:process.argv[4]==='4'?4:3,png:ref,note:'切换外层看发尾、领口与下摆。用自由配对单独比较任意两款。'}:null]
+for(const r of rows)data[Number(r.id)]={...r,png:load(r.id,r.sha256)}
 const html=fs.readFileSync(path.join(root,'tools','template.html'),'utf8').replace('__DATA__',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
 fs.writeFileSync(out,html,{flag:'wx'})
 console.log('PNGs:',data.filter(r=>r?.png).length)

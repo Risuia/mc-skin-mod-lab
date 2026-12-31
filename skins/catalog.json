@@ -168,20 +168,6 @@
     "round": "V"
   },
   {
-    "id": "13",
-    "name": "深蓝双带",
-    "status": "candidate",
-    "group": "C2",
-    "compareWith": "03",
-    "title": "Brown Braid Girl in Navy Pinafore with Striped Socks",
-    "author": null,
-    "url": "https://skinsmc.org/skin/245818",
-    "arms": 3,
-    "sha256": "a99323f4e1586d6455be5f91e9b6c7c934bbadfe6dd4ad86d0c25bc8f9e39073",
-    "note": "深色从肩带绕到裙边，再落在白袜上。两侧袜纹一样高，比 03 更规整，也少了它那一点俏皮。",
-    "round": "I"
-  },
-  {
     "id": "14",
     "name": "杏黄开衫",
     "status": "candidate",
@@ -266,20 +252,6 @@
     "round": "II"
   },
   {
-    "id": "20",
-    "name": "青蛙帽短裤",
-    "status": "candidate",
-    "group": "C3",
-    "compareWith": "06",
-    "title": "Sage Green Frog Hat Girl in Blue Overalls",
-    "author": null,
-    "url": "https://skinsmc.org/skin/227194",
-    "arms": 3,
-    "sha256": "e84ee5af4ee691cad6d7d7ec01beaab59c4f2c1fd3b3aeb973c240ec34c99c0e",
-    "note": "帽顶两个凸点已经足够交代题材。灰绿肩头与蓝裤之间只用了两粒浅扣，背面长发略显平直。",
-    "round": "V"
-  },
-  {
     "id": "21",
     "name": "黑围裙与领结",
     "status": "candidate",
@@ -294,45 +266,17 @@
     "round": "III"
   },
   {
-    "id": "22",
-    "name": "酒红咖啡师",
-    "status": "candidate",
-    "group": "C4",
-    "compareWith": "07",
-    "title": "Barista Boy with Red Sunglasses and Apron",
-    "author": null,
-    "url": "https://skinsmc.org/skin/358642",
-    "arms": 3,
-    "sha256": "c8903e813a3e2a4fe0335dcd4467e21e99f38be72ba3382dbce5744d76e2e0a5",
-    "note": "眼镜、领口和围裙用了相近的暗红。背后两根带子收成一个结，腰线以上大块白色正好把它托出来。",
-    "round": "III"
-  },
-  {
     "id": "23",
     "name": "浅金发与黑结",
-    "status": "candidate",
-    "group": "C4",
+    "status": "concept",
+    "group": "study",
     "compareWith": "08",
     "title": "Blonde Girl in Black Bow Pinafore",
     "author": null,
     "url": "https://skinsmc.org/skin/474333",
     "arms": 3,
     "sha256": "5b981fef676b6368d0c3d3b544e54773fc6c74a8b3bb714c244b6ca95702c834",
-    "note": "黑结的两翼伸进白袖之间。浅发到腰际就停住了，下方留出一段完整的黑裙，背面尤其清楚。",
+    "note": "保留黑领结和斜腰线的构思。浅发、脸和白衫的明度接近，发梢落到胸口时边界偏弱。与 08 同角度切换外层，观察发束、肩线和裙边如何分开。",
     "round": "V"
-  },
-  {
-    "id": "24",
-    "name": "冰蓝格裙",
-    "status": "candidate",
-    "group": "C4",
-    "compareWith": "08",
-    "title": "Pale Ghost Girl in Plaid Dress",
-    "author": null,
-    "url": "https://skinsmc.org/skin/516231",
-    "arms": 3,
-    "sha256": "d1fbaf21074c0a2e696b7c5e7a4fa7f821947ed58e7cdd8fc0effdf36f4f08fb",
-    "note": "头发和袖子都接近白，格纹压在很窄的明暗范围里。换到暗底，发梢比在浅底上更容易看清。",
-    "round": "VI"
   }
 ]
