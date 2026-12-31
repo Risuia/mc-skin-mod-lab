@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MC / 皮肤对照簿 · 步态复核</title>
+<title>MC / 皮肤对照簿 · 动作试穿</title>
 <style>
 *{box-sizing:border-box}body{max-width:1350px;margin:auto;padding:3.2vw;background:#f6f4ed;color:#282e29;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
 header,nav,aside,footer,.title{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem}
@@ -26,15 +26,33 @@ body{padding:22px}.frame:not(.dual) canvas{width:auto;height:clamp(150px,21vw,30
 @media(max-width:1150px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:810px){main{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:12px}}
 @media(max-width:480px){button{font-size:13px}aside{font-size:12px}.title strong{font-size:14px}}
+.modes,.pbar{display:flex;align-items:center;gap:7px 15px;flex-wrap:wrap;padding:9px 0}.modes{border-bottom:1px solid #b5b6ab;margin-top:13px}.pbar select{font-size:14px;max-width:160px}.pbar label{display:flex;align-items:center;gap:4px}.pbar input[type=range]{width:108px}.pbar output{display:inline-block;min-width:43px;font:13px monospace;color:#385749}#trialRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0}#trialRows article{border-color:#426451}.twin{display:grid;grid-template-columns:34% 66%;margin:6px 0}.twin canvas{width:100%;max-width:none;background:#e6e5df}.twin canvas+canvas{background:#93a8a0}.dim .twin canvas{background:#373637}.dim .twin canvas+canvas{background:#283737}summary{cursor:pointer;color:#355747}.modes button{font-weight:600}#trial footer{margin-top:8px}#trial button{font-size:14px}
+@media(max-width:840px){#trialRows{grid-template-columns:1fr;gap:6px}.pbar{gap:5px 8px}.pbar select{max-width:125px}#trial button{font-size:13px;padding:3px 8px}#trialRows .title{display:flex}.twin{margin:3px 0}#trialRows article{padding:4px 0}}@media(max-width:600px){header small{font-size:11px;letter-spacing:0}#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.pbar select{max-width:114px}}
 </style>
 <header><h1>皮肤对照簿</h1><small>MINECRAFT　 /　 64 × 64　　 收藏 24　 候选 31　 设计参考 01</small></header>
-<nav id="groups"></nav>
+<div class="modes"><button id="tryMode" aria-pressed="true">动作试穿</button><button id="bookMode" aria-pressed="false">原图册与分层</button></div>
+<section id="trial">
+<div class="pbar" id="presets"></div>
+<div class="pbar"><label>对照　<select id="subjectA"></select></label><label>与　<select id="subjectB"></select></label><label><input id="outerSleeve" type="checkbox" checked>袖子外层</label><label><input id="darkBg" type="checkbox">暗背景</label></div>
+<div id="trialRows"></div>
+<div class="pbar">
+<label>全身转向 <input type="range" id="turn" min="-180" max="180" value="-32"><output></output></label>
+<label>低头角度 <input type="range" id="dip" min="0" max="90"><output></output></label>
+<button id="swap">交换左右动作</button></div>
+<details open><summary>调整关节</summary><div class="pbar">
+<label>右臂抬起 <input type="range" min="-45" max="145" id="r1"><output></output></label>
+<label>左臂抬起 <input type="range" min="-45" max="145" id="l1"><output></output></label>
+<label>右臂内收 <input type="range" min="-40" max="60" id="r2"><output></output></label>
+<label>左臂内收 <input type="range" min="-40" max="60" id="l2"><output></output></label>
+<label>迈步摆角 <input type="range" min="-48" max="48" id="legs"><output></output></label></div></details>
+<footer>两种视角共用同一姿势。低头视图从头部向前看，中心小点用于判断遮挡。手臂离开视野时可增大低头角度。<br>这里使用直臂、直腿和固定眼位，未加载模组、道具或游戏光影。预设只用于比较不同姿势。28 仅有预览图，可在原图册查看。</footer>
+</section><section id="book" hidden><nav id="groups"></nav>
 <aside><button id="both" aria-pressed="true">正背并排</button><button id="front">正面</button><button id="back">背面</button><label>转向 <input id="angle" type="range" min="-180" max="180" value="0"></label><output id="deg">0°</output>
 <button id="slant">斜看</button><button id="side">侧面</button><label>步幅 <input id="step" type="range" min="-45" max="45" step="1" value="35"></label><output id="strideDeg">35°</output><button id="rest">站定</button><button id="walk">迈步</button>
 <span>外层</span><label><input type="checkbox" checked id="b1">头</label><label><input type="checkbox" checked id="b2">衣</label><label><input type="checkbox" checked id="b4">袖</label><label><input type="checkbox" checked id="b8">裤</label>
 <label><input id="night" type="checkbox">深色底</label><label><input id="mini" type="checkbox">远看</label></aside>
 <div id="pair" hidden><select id="left" aria-label="左侧"></select>　与　<select id="right" aria-label="右侧"></select></div>
-<p id="topic"></p><main id="grid"></main><footer>按肩、髋关节计算静态迈步姿势，角度为腿部摆角。未模拟游戏内光照、视角透视或模组动作。28 仅有静态预览。其余款可同步转向。可用左右方向键切组，点击来源查看原页面。未署名条目的作者待核实。贴图仅供个人对照，公开使用前请核对作者授权。</footer>
+<p id="topic"></p><main id="grid"></main><footer>按肩、髋关节计算静态迈步姿势，角度为腿部摆角。未模拟游戏内光照、视角透视或模组动作。28 仅有静态预览。其余款可同步转向。可用左右方向键切组，点击来源查看原页面。未署名条目的作者待核实。贴图仅供个人对照，公开使用前请核对作者授权。</footer></section>
 <script>
 const rows=__DATA__,models=[], $=s=>document.getElementById(s)
 function model(im,w){
@@ -167,8 +185,107 @@ $('rest').onclick=()=>{$('step').value=0;paint()};$('step').oninput=paint
 $('walk').onclick=()=>{$('step').value=35;spin(40)}
 function spin(a){$('angle').value=a;if(both){both=false;show(active)}else paint()}
 $('both').onclick=()=>{both=true;$('angle').value=0;show(active)};$('front').onclick=()=>spin(0);$('back').onclick=()=>spin(180);$('angle').oninput=()=>spin($('angle').value)
-document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return
+document.addEventListener('keydown',e=>{if(!$('trial').hidden||['INPUT','SELECT'].includes(e.target.tagName))return
  if(['ArrowLeft','ArrowRight'].includes(e.key))show((active+(e.key==='ArrowLeft'?-1:1)+groups.length)%groups.length)})
-rows.forEach((r,i)=>{if(!r?.png)return;let im=new Image();im.onload=()=>{models[i]=model(im,r.arms);if(visible.some(x=>x[1]===i))paint()};im.src=r.png})
+
+// Shared geometry for the external view and the view down from the head.
+function poseView(canvas,id,angles,view,turn,down,mask){
+ const {px,faces}=models[id],W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d'),buf=ctx.createImageData(W,H),dst=buf.data,Z=new Float32Array(W*H).fill(Infinity),R=Math.PI/180
+ const co=Math.cos(turn*R),si=Math.sin(turn*R),cp=Math.cos(down*R),sp=Math.sin(down*R)
+ const origin=3.8,focal=H*.72
+ function project([x,y,z,u,v]){
+  if(view){
+   let j=y-4.2,k=z-origin,d=j*sp+k*cp
+   return [W*.5-x*focal/d,H*.5+(j*cp-k*sp)*focal/d,1/d,u,v]
+  }
+  return [W*.5+(x*co-z*si)*H/36,(y+2)*H/36,1,u,v,40-x*si-z*co]
+ }
+ function tri(a,b,c,l,light){
+  let ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx
+  if(Math.abs(det)<1e-7)return
+  const left=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),right=Math.min(W,Math.ceil(Math.max(a[0],b[0],c[0])))
+  const top=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),bottom=Math.min(H,Math.ceil(Math.max(a[1],b[1],c[1])))
+  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+   let X=x+.5-a[0],Y=y+.5-a[1],j=(X*by-Y*bx)/det,k=(ax*Y-ay*X)/det,i=1-j-k
+   if(i< -1e-7||j< -1e-7||k< -1e-7)continue
+   let n=y*W+x,d
+   if(view){i*=a[2];j*=b[2];k*=c[2];d=1/(i+j+k);i*=d;j*=d;k*=d}
+   else d=i*a[5]+j*b[5]+k*c[5]
+   if(d>Z[n]+.00001)continue
+   let p=(Math.floor(i*a[4]+j*b[4]+k*c[4])*64+Math.floor(i*a[3]+j*b[3]+k*c[3]))*4
+   let alpha=l?px[p+3]/255:1
+   if(!alpha)continue
+   let q=4*n,B=(1-alpha)*dst[q+3]/255
+   for(let h=0;h<3;h++)dst[q+h]=(px[p+h]*light*alpha+dst[q+h]*B)/(alpha+B)
+   Z[n]=d;dst[q+3]=(alpha+B)*255
+  }
+ }
+ function quad(a,b,c,u,v,w,h,l,shade){
+  let fourth=b.map((q,j)=>q+c[j]-a[j]),x=u+.0001,y=v+.0001,X=u+w-.0001,Y=v+h-.0001
+  let pts=[[...a,x,y],[...b,X,y],[...fourth,X,Y],[...c,x,Y]]
+  if(view){
+   let clip=[],z=p=>(p[1]-4.2)*sp+(p[2]-origin)*cp-.35
+   for(let j=0;j<4;j++){let A=pts[j],B=pts[(j+1)%4],da=z(A),db=z(B)
+    if(da>=0)clip.push(A)
+    if((da>=0)!=(db>=0))clip.push(A.map((r,k)=>r+(B[k]-r)*da/(da-db)))
+   }
+   pts=clip
+  }
+  const p=pts.map(project)
+  for(let k=2;k<p.length;k++)tri(p[0],p[k-1],p[k],l,shade)
+ }
+ for(let l=0;l<2;l++)for(let part=view?1:0;part<6;part++){
+  if(l&&!(mask&[1,2,4,4,8,8][part]))continue
+  const start=part*8+l*4,F=faces[start],D=faces[start+1].width,pivot=part>=4?20:10,
+   t=R*[0,0,angles[0],angles[1],angles[2],-angles[2]][part],s=Math.sin(t),c=Math.cos(t),
+   rot=R*(part===2?angles[3]:part===3?-angles[4]:0),cs=Math.cos(rot),sn=Math.sin(rot),cx=(F.x1+F.x2)*.5
+  function point(x,y,z){let Y=pivot+(y-pivot)*c-z*s,K=(y-pivot)*s+z*c
+   return [cx+(x-cx)*cs+K*sn,Y,K*cs-(x-cx)*sn]
+  }
+  for(let j=0;j<4;j++){
+   const f=faces[start+j]
+   quad(point(f.x1,f.y,f.z1),point(f.x2,f.y,f.z2),point(f.x1,f.y+f.h,f.z1),f.u,f.v,f.width,f.H,l,[1,.91,.96,.91][j])
+  }
+  let {x1,x2,y,h,z1:z,u,v,width:w}=F
+  quad(point(x1,y,-z),point(x2,y,-z),point(x1,y,z),u,v-D,w,D,l,1)
+  quad(point(x1,y+h,z),point(x2,y+h,z),point(x1,y+h,-z),u+w,v-D,w,D,l,.88)
+ }
+ ctx.putImageData(buf,0,0)
+}
+
+const poses=[["站定",0,0,0,0,0,84],["迈步",32,-32,-36,0,0,65],["右手抬起",74,0,0,18,0,47],["双手前举",67,69,0,15,15,46],["左右错开",100,53,-22,5,12,30],["横过胸前",80,4,0,46,0,56]], idsP=['r1','l1','legs','r2','l2','dip'],subjects=['subjectA','subjectB']
+function enterTab(trial){$('trial').hidden=!trial;$('book').hidden=trial;$('tryMode').setAttribute('aria-pressed',String(trial));$('bookMode').setAttribute('aria-pressed',String(!trial));if(trial)posePaint();else paint()}
+$('tryMode').onclick=()=>enterTab(true);$('bookMode').onclick=()=>enterTab(false)
+function posePaint(){
+ if($('trial').hidden)return
+ const vals=idsP.map(id=>+$(id).value)
+ for(let id of [...idsP,'turn'])$(id).nextElementSibling.textContent=$(id).value+'°'
+ $('trialRows').className=$('darkBg').checked?'dim':''
+ for(let n of subjects){
+  let i=+$(n).value,a=$(n+'Ext'),b=$(n+'Eye'),mask=$('outerSleeve').checked?15:11
+  if(!rows[i]?.png){$(n+'Label').textContent='未加载贴图，请在原图册查看来源';continue}
+  $(n+'Label').textContent=rows[i].id+'　'+rows[i].name
+  if(!models[i]){a.width=a.width;b.width=b.width;continue}
+  poseView(a,i,vals,false,+$('turn').value,0,mask);poseView(b,i,vals,true,0,vals[5],mask)
+  let ctx=b.getContext('2d');ctx.fillStyle='#ffffffb0';ctx.beginPath();ctx.arc(b.width*.5,b.height*.5,2.4,0,7);ctx.fill()
+ }
+}
+for(let [j,n] of subjects.entries()){
+ rows.forEach((r,i)=>{if(r?.png)el('option',$(n),r.id+' '+r.name).value=i})
+ $(n).value=j&&rows[30]?.png?30:rows[0]?.png?0:$(n).options[0]?.value||''
+ let card=el('article',$('trialRows')),t=el('div',card);t.className='title';el('strong',t).id=n+'Label';el('small',t,'全身　/　第一人称')
+ let frame=el('div',card);frame.className='twin'
+ for(let id of ['Ext','Eye']){let c=el('canvas',frame);c.width=id==='Ext'?306:594;c.height=360;c.id=n+id;c.setAttribute('aria-label',id==='Ext'?'全身姿势':'第一人称预览')}
+ $(n).onchange=posePaint
+}
+function selectPose(j){Array.from($('presets').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)));if(j>=0)idsP.forEach((id,k)=>$(id).value=poses[j][k+1]);posePaint()}
+poses.forEach((p,j)=>el('button',$('presets'),p[0]).onclick=()=>selectPose(j))
+for(let id of idsP)$(id).oninput=()=>selectPose(-1)
+for(let id of ['turn','outerSleeve','darkBg'])$(id).oninput=posePaint
+$('swap').onclick=()=>{for(let [a,b] of [['r1','l1'],['r2','l2']]){let v=$(a).value;$(a).value=$(b).value;$(b).value=v}$('legs').value=-$('legs').value;selectPose(-1)}
+selectPose(2)
+
+rows.forEach((r,i)=>{if(!r?.png)return;let im=new Image();im.onload=()=>{models[i]=model(im,r.arms);if(visible.some(x=>x[1]===i))paint();if(subjects.some(id=>+$(id).value===i))posePaint()};im.src=r.png})
 show(active)
+if(!rows[0]?.png)enterTab(false)
 </script></html>
