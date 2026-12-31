@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MC / 皮肤对照簿</title>
+<title>MC / 皮肤对照簿 · 步态复核</title>
 <style>
 *{box-sizing:border-box}body{max-width:1350px;margin:auto;padding:3.2vw;background:#f6f4ed;color:#282e29;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
 header,nav,aside,footer,.title{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem}
@@ -21,7 +21,7 @@ footer{margin-top:24px;padding:12px 0;border-top:1px solid #b5b6ab}select{max-wi
 .frame canvas{min-width:0;max-width:100%;width:178px}
 .frame.dual canvas{width:50%;max-width:164px}
 .mini .frame canvas{width:58px}
-body{padding:22px}nav{gap:3px 5px}nav button{font-size:14px}
+body{padding:22px}.frame:not(.dual) canvas{width:auto;height:clamp(150px,21vw,300px);object-fit:contain}.mini .frame:not(.dual) canvas{height:108px;width:auto}#step{width:105px}#strideDeg{min-width:39px}nav{gap:3px 5px}nav button{font-size:14px}
 #topic{font-weight:500;margin:2px 0 17px;color:#355747}
 @media(max-width:1150px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:810px){main{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:12px}}
@@ -30,10 +30,11 @@ body{padding:22px}nav{gap:3px 5px}nav button{font-size:14px}
 <header><h1>皮肤对照簿</h1><small>MINECRAFT　 /　 64 × 64　　 收藏 24　 候选 31　 设计参考 01</small></header>
 <nav id="groups"></nav>
 <aside><button id="both" aria-pressed="true">正背并排</button><button id="front">正面</button><button id="back">背面</button><label>转向 <input id="angle" type="range" min="-180" max="180" value="0"></label><output id="deg">0°</output>
+<button id="slant">斜看</button><button id="side">侧面</button><label>步幅 <input id="step" type="range" min="-45" max="45" step="1" value="35"></label><output id="strideDeg">35°</output><button id="rest">站定</button><button id="walk">迈步</button>
 <span>外层</span><label><input type="checkbox" checked id="b1">头</label><label><input type="checkbox" checked id="b2">衣</label><label><input type="checkbox" checked id="b4">袖</label><label><input type="checkbox" checked id="b8">裤</label>
 <label><input id="night" type="checkbox">深色底</label><label><input id="mini" type="checkbox">远看</label></aside>
 <div id="pair" hidden><select id="left" aria-label="左侧"></select>　与　<select id="right" aria-label="右侧"></select></div>
-<p id="topic"></p><main id="grid"></main><footer>28 仅有静态预览。其余款可同步转向。可用左右方向键切组，点击来源查看原页面。未署名条目的作者待核实。贴图仅供个人对照，公开使用前请核对作者授权。</footer>
+<p id="topic"></p><main id="grid"></main><footer>按肩、髋关节计算静态迈步姿势，角度为腿部摆角。未模拟游戏内光照、视角透视或模组动作。28 仅有静态预览。其余款可同步转向。可用左右方向键切组，点击来源查看原页面。未署名条目的作者待核实。贴图仅供个人对照，公开使用前请核对作者授权。</footer>
 <script>
 const rows=__DATA__,models=[], $=s=>document.getElementById(s)
 function model(im,w){
@@ -80,23 +81,65 @@ function draw(canvas,i,ang,outer){
 
 
 
-const groups=[["30 / 31 / 33",[0,30,31,33],"看 30 的蓝色如何从头顶落到鞋面。再关掉「袖」对比 31 的层次。33 的肩带可和 49–52 并看。"],["41–44",[0,30,41,42,43,44],"让浅蓝停在不同位置。头发、腰线和鞋面，哪两处相互呼应就够了？"],["45–48",[0,31,45,46,47,48],"看浅衫、深色发束和领口之间的分界。试着关掉衣身外层，再缩小观察。"],["49–52",[0,33,49,50,51,52],"旅人的装备。沿着肩带从前胸看到背后，再看腰侧是否需要一个包。"],["53–56",[0,33,53,54,55,56],"同一块背部面积，看低对比交叉带、大片披肩、长发和衣摆各自怎样收尾。"],["57–60",[0,25,57,58,59,60],"先看 25 和 57，再比较发饰、帽沿和发辫哪个更能稳住背影。"],["收藏 A",[0,1,2,3,4]],["收藏 B",[0,5,6,7,8]],["收藏 25–28",[0,25,26,27,28]],["收藏 29–32",[0,29,30,31,32]],["收藏 33–36",[0,33,34,35,36]],["收藏 37–40",[0,37,38,39,40]]]
+
+// Orthographic study of individual stride poses. Rigid boxes rotate at the hips and shoulders.
+function stride(canvas,i,ang,outer,step){
+ const {px,faces}=models[i],ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,
+ scale=H/36,rad=Math.PI/180,C=Math.cos(ang*rad),S=Math.sin(ang*rad)
+ const out=ctx.createImageData(W,H),dst=out.data,depth=new Float32Array(W*H).fill(-1e4)
+ function face(p,q,r,U,V,du,dv,l){
+  const [x,y,z]=p,ax=q[0]-x,ay=q[1]-y,az=q[2]-z,bx=r[0]-x,by=r[1]-y,bz=r[2]-z,det=ax*by-bx*ay
+  if(det<1e-6)return
+  const left=Math.max(0,Math.floor(x+Math.min(ax,0)+Math.min(bx,0))),right=Math.min(W,Math.ceil(x+Math.max(ax,0)+Math.max(bx,0)))
+  const top=Math.max(0,Math.floor(y+Math.min(ay,0)+Math.min(by,0))),bottom=Math.min(H,Math.ceil(y+Math.max(ay,0)+Math.max(by,0)))
+  for(let iy=top;iy<bottom;iy++)for(let ix=left;ix<right;ix++){
+   const u=((ix+.5-x)*by-(iy+.5-y)*bx)/det,v=((iy+.5-y)*ax-(ix+.5-x)*ay)/det
+   if(u<0||u>=1||v<0||v>=1)continue
+   const d=z+az*u+bz*v,n=iy*W+ix
+   if(d<=depth[n])continue
+   const b=((V+Math.floor(v*dv))*64+U+Math.floor(u*du))*4,a=l?px[b+3]/255:1
+   if(!a)continue
+   const k=n*4,A=(1-a)*dst[k+3]/255
+   for(let j=0;j<3;j++)dst[k+j]=(a*px[b+j]+A*dst[k+j])/(a+A)
+   depth[n]=d;dst[k+3]=(a+A)*255
+  }
+ }
+ for(let l=0;l<2;l++)for(let part=0;part<6;part++){
+  if(l&&!(outer&[1,2,4,4,8,8][part]))continue
+  const start=part*8+4*l,F=faces[start],D=faces[start+1].width,
+   pivot=part>=4?20:10,t=step*rad*[0,0,-.78,.78,1,-1][part],c=Math.cos(t),s=Math.sin(t)
+  function point(x,y,z){
+   let h=pivot+(y-pivot)*c-z*s,k=(y-pivot)*s+z*c
+   return [W/2+scale*(x*C-k*S),scale*(h+2),x*S+k*C]
+  }
+  for(let j=0;j<4;j++){
+   const f=faces[start+j]
+   face(point(f.x1,f.y,f.z1),point(f.x2,f.y,f.z2),point(f.x1,f.y+f.h,f.z1),f.u,f.v,f.width,f.H,l)
+  }
+  let {x1,x2,y,h,z1:z,u,v,width:w}=F
+  face(point(x1,y,-z),point(x2,y,-z),point(x1,y,z),u,v-D,w,D,l)
+  face(point(x1,y+h,z),point(x2,y+h,z),point(x1,y+h,-z),u+w,v-D,w,D,l)
+ }
+ ctx.putImageData(out,0,0)
+}
+
+const groups=[["迈步看裙摆",[0,47,41,53],"斜看 40°，拖动步幅。看 47 的灰裙分成两截，再比较 00 的裙边随腿移动的长度。"],["面料与厚度",[0,41,53,30],"先站定，正背并排。关掉「衣」与「袖」，观察衣摆、帽沿和肩膀交界处。"],["下装分段",[0,21,25,57],"对照 25 和 57 的腿部正面，再切换侧面。21 的相似处在下摆以下的大色块，衣装类型和配色不同。"],["30 / 31 / 33",[0,30,31,33],"看 30 的蓝色如何从头顶落到鞋面。再关掉「袖」对比 31 的层次。33 的肩带可和 49–52 并看。"],["41–44",[0,30,41,42,43,44],"让浅蓝停在不同位置。头发、腰线和鞋面，哪两处相互呼应就够了？"],["45–48",[0,31,45,46,47,48],"看浅衫、深色发束和领口之间的分界。试着关掉衣身外层，再缩小观察。"],["49–52",[0,33,49,50,51,52],"旅人的装备。沿着肩带从前胸看到背后，再看腰侧是否需要一个包。"],["53–56",[0,33,53,54,55,56],"同一块背部面积，看低对比交叉带、大片披肩、长发和衣摆各自怎样收尾。"],["57–60",[0,25,57,58,59,60],"先看 25 和 57，再比较发饰、帽沿和发辫哪个更能稳住背影。"],["收藏 A",[0,1,2,3,4]],["收藏 B",[0,5,6,7,8]],["收藏 25–28",[0,25,26,27,28]],["收藏 29–32",[0,29,30,31,32]],["收藏 33–36",[0,33,34,35,36]],["收藏 37–40",[0,37,38,39,40]]]
 for(const c of rows.filter(r=>r?.status==='collection'&&+r.id<=8)){
  const matches=rows.filter(r=>r?.status==='candidate'&&r.compareWith===c.id)
  if(matches.length)groups.push(['对照 '+c.id,[0,+c.id,...matches.map(r=>+r.id)]])
 }
 groups.push(['23 · 构思与层次',[0,8,23]],['自由配对',[]])
-let active=0,visible=[],both=true
+let active=0,visible=[],both=false
 function paint(){
  const a=+$('angle').value,mask=[1,2,4,8].reduce((m,b)=>m+($('b'+b).checked?b:0),0)
- $('deg').textContent=a+'°'
+ $('deg').textContent=both?'0° / 180°':a+'°';const step=+$('step').value; $('strideDeg').textContent=step+'°'
  $('grid').className=($('night').checked?'night ':'')+($('mini').checked?'mini':'')
  $('both').setAttribute('aria-pressed',String(both))
- visible.forEach(([c,i,back])=>{if(models[i])draw(c,i,back?180:both?0:a,mask)})
+ visible.forEach(([c,i,back])=>{if(models[i]){let angle=back?180:both?0:a;let width=step&&Math.abs(Math.sin(angle*Math.PI/180))>.22?448:320;if(c.width!==width)c.width=width;c.style.maxWidth=width===448?'250px':'';if(step)stride(c,i,angle,mask,step);else draw(c,i,angle,mask)}})
 }
 function el(tag,parent,txt){let e=document.createElement(tag);if(txt)e.textContent=txt;parent.appendChild(e);return e}
 function show(k){
- active=k;$('topic').textContent=groups[k][2]||'';const pair=k===groups.length-1,ids=(pair?[+$('left').value,+$('right').value]:groups[k][1]).filter(i=>rows[i])
+ if(k!==active||!visible.length){if(k===0){both=false;$('angle').value=40;$('step').value=35}else if(k<=2||active<=2){both=true;$('angle').value=0;$('step').value=0}}active=k;$('topic').textContent=groups[k][2]||'';const pair=k===groups.length-1,ids=(pair?[+$('left').value,+$('right').value]:groups[k][1]).filter(i=>rows[i])
  $('pair').hidden=!pair
  Array.from($('groups').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))
  let grid=$('grid');grid.replaceChildren();grid.style.setProperty('--n',ids.length);visible=[]
@@ -115,10 +158,13 @@ function show(k){
 }
 for(let key of ['left','right']){
  rows.forEach((r,i)=>{if(r)el('option',$(key),r.id+' '+r.name).value=i})
- $(key).value=key==='left'?30:31;$(key).onchange=()=>show(active)
+ $(key).value=key==='left'?25:57;$(key).onchange=()=>show(active)
 }
 groups.forEach(([name],k)=>{el('button',$('groups'),name).onclick=()=>show(k)})
 for(let id of ['b1','b2','b4','b8','night','mini'])$(id).oninput=paint
+$('side').onclick=()=>spin(90);$('slant').onclick=()=>spin(40)
+$('rest').onclick=()=>{$('step').value=0;paint()};$('step').oninput=paint
+$('walk').onclick=()=>{$('step').value=35;spin(40)}
 function spin(a){$('angle').value=a;if(both){both=false;show(active)}else paint()}
 $('both').onclick=()=>{both=true;$('angle').value=0;show(active)};$('front').onclick=()=>spin(0);$('back').onclick=()=>spin(180);$('angle').oninput=()=>spin($('angle').value)
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return
