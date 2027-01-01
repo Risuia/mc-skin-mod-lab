@@ -32,6 +32,20 @@ function layout(w){
  return faces
 }
 const color=(buf,p)=>buf.subarray(p,p+4).toString('hex')
+const reviewQuestions={
+ identity:'遮掉名字与原图，常用视距首先看到谁？哪两三处形状让你认出人物？',
+ silhouette:'正面和斜侧面中，哪处留白区分了相邻部件？哪版在小图里粘连？',
+ removal:'关键物件随谁动？取下它，下面的形状是否连续？重叠时对照独立无件稿。',
+ movement:'左右最大步幅、转头低头、抬臂时哪里断开？注明模拟或实机环境。',
+ hands:'左右空手在静止、抬起、挥出、回落时，最亮的地方有没有变成横条？',
+ selection:'浅深底混排后愿意收藏哪版、日常穿哪版？记录落选理由、冻结范围和剩余风险。'
+}
+function review(r){
+ return Object.entries(reviewQuestions).map(([key,question])=>{
+  const answer=r.decision?.review?.[key]
+  return {key,question,answer:typeof answer==='string'?answer.trim():'',recorded:typeof answer==='string'&&!!answer.trim()}
+ })
+}
 function init(name,arm,source){
  let table=layout(arm),faces={},base=source?read(source):null
  for(let [id,rows] of Object.entries(table)){
@@ -39,7 +53,7 @@ function init(name,arm,source){
   let flat=l==='1'?'00000000':({head:'f3cfaaff',body:'344855ff',la:'446572ff',ra:'446572ff',ll:'423944ff',rl:'423944ff'})[part]
   faces[id]=rows.map(r=>r.map(p=>base?color(base,p):flat).join(' '))
  }
- return {name,arm,decision:{anchors:[],inferred:[],risk:'',test:'',verdict:''},faces,items:[]}
+ return {name,arm,decision:{anchors:[],inferred:[],risk:'',test:'',verdict:'',review:Object.fromEntries(Object.keys(reviewQuestions).map(key=>[key,'']))},faces,items:[]}
 }
 function compile(r){
  let table=layout(r.arm),base=Buffer.alloc(16384)
@@ -107,6 +121,35 @@ function garmentOff(r,group){
  assert(group&&r.items.some(it=>it.group===group),'未知衣装组')
  return compose(r.items.flatMap((it,i)=>it.group===group?[]:[i]))
 }
+// Compare two separately authored sources. Neither may have overlapping edits.
+function reveal(full,upper,lower,uncovered){
+ assert.equal(full.arm,uncovered.arm,'臂型不一致')
+ const a=compile(full),b=compile(uncovered)
+ assert(a.compose([]).equals(b.compose([])),'无件底稿不一致')
+ const top=full.items.find(i=>i.name===upper),under=full.items.find(i=>i.name===lower)
+ assert(top&&under&&top!==under,'需要两件不同的配件')
+ const rest=full.items.filter(i=>i!==top)
+ assert.deepEqual(uncovered.items.map(i=>i.name).sort(),rest.map(i=>i.name).sort(),'无件稿配件清单不符')
+ const points=it=>new Map(it.edits.map(([id,x,y,c])=>[a.table[id][y][x],c.toLowerCase()]))
+ const footprint=points(top)
+ let restoredPixels=0
+ for(const it of rest){
+  const other=uncovered.items.find(i=>i.name===it.name)
+  assert(it.mount===other.mount&&it.group===other.group,'挂点或分组被改变 '+it.name)
+  const old=points(it),next=points(other)
+  for(const [p,c] of old)assert.equal(next.get(p),c,'原有可见格被改变 '+it.name)
+  for(const [p,c] of next)if(!old.has(p)){
+   assert(it===under&&footprint.has(p),'补画超出指定遮挡区 '+it.name)
+   assert(c.slice(-2)!=='00','补画格完全透明')
+   restoredPixels++
+  }
+ }
+ assert(restoredPixels>0,'没有补回任何遮挡格，请检查无件稿或使用普通开关')
+ const pose=(skip)=>a.compose(full.items.flatMap((it,i)=>skip.includes(it)?[]:[i]))
+ const naive=pose([top]),lowerOnly=b.compose(uncovered.items.map((_,i)=>i))
+ return {report:{upper,lower,restoredPixels,restoredFaces:compare(naive,lowerOnly,full.arm),visualReview:'pending'},
+  images:{neither:pose([top,under]),upperOnly:pose([under]),lowerOnly,both:pose([]),naive}}
+}
 function build(r,out){
  let {compose,table:coords}=compile(r),all=r.items.map((_,i)=>i),data=compose(all)
  let pack={current:entry(r.name,r.arm,data),plain:entry(r.name,r.arm,compose([])),items:r.items.map(it=>({name:it.name,mount:it.mount,group:it.group,points:it.edits.map(([id,x,y,c])=>[layoutCache(id,y,x),c])}))}
@@ -116,7 +159,7 @@ function build(r,out){
  fs.mkdirSync(out)
  write(path.join(out,'skin.png'),png(data));write(path.join(out,'plain.png'),png(compose([])))
  if(all.length<=6)for(let i=0;i<2**all.length;i++)write(path.join(out,'set-'+i+'.png'),png(compose(all.filter(k=>i&(1<<k)))))
- write(path.join(out,'review.json'),report)
+ write(path.join(out,'review.json'),{...report,review:review(r)})
  write(path.join(out,'model.json'),pack)
  return pack
 }
@@ -142,9 +185,15 @@ function cli([command,...args]){
  }else if(command==='off'){
   const [file,group,out]=args
   write(out,png(garmentOff(json(file),group)))
+ }else if(command==='reveal'){
+  const [file,upper,lower,without,out]=args
+  const {images,report}=reveal(json(file),upper,lower,json(without))
+  fs.mkdirSync(out)
+  for(const [key,buf] of Object.entries(images))write(path.join(out,key+'.png'),png(buf))
+  write(path.join(out,'reveal.json'),report)
  }else if(command==='check'){
   let [prev,next,w,...regions]=args;console.log(frozen(read(prev),read(next),+w,regions))
- }else throw Error('init / accessory / build / studio / off / check 详见项目使用说明')
+ }else throw Error('init / accessory / build / studio / off / reveal / check 详见项目使用说明')
 }
-module.exports={garmentOff,layout,compile,init,diff,build,studio,frozen,compare,read,entry}
+module.exports={review,reveal,garmentOff,layout,compile,init,diff,build,studio,frozen,compare,read,entry}
 if(require.main===module)cli(process.argv.slice(2))

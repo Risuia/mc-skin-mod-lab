@@ -34,3 +34,43 @@ for(let [arm,n] of [[3,1568],[4,1632]]){
  assert.throws(()=>k.compile(r),/分组名/)
  console.log('linked garment removal preserves unrelated items')
 }
+
+for(const arm of [3,4]){
+ const r=k.init('遮挡与还原',arm)
+ const mark=(x,c)=>['body.1.f',x,1,c]
+ const hair={name:'发束',mount:'body',edits:[mark(1,'535171ff'),mark(2,'625982ff')]}
+ const strap={name:'肩带',mount:'body',edits:[mark(0,'887675ff')]}
+ const pin={name:'胸针',mount:'body',edits:[mark(6,'e5d293ff')]}
+ r.items=[hair,strap,pin]
+ const bare={...r,items:[pin,{...strap,edits:[...strap.edits,mark(1,'997784ff')]}]}
+ const verify=t=>k.reveal(r,'发束','肩带',t)
+ const {images,report}=verify(bare)
+ const {compose}=k.compile(r)
+ assert.deepEqual(images.neither,compose([2]))
+ assert.deepEqual(images.upperOnly,compose([0,2]))
+ assert.deepEqual(images.lowerOnly,k.compile(bare).compose([0,1]))
+ assert.deepEqual(images.both,compose([0,1,2]))
+ assert.deepEqual(images.naive,compose([1,2]))
+ assert.deepEqual(report.restoredFaces,{'body.1.f':1})
+ assert.equal(report.visualReview,'pending')
+ assert.throws(()=>verify({...r,items:[strap,pin]}),/没有补回/)
+ assert.throws(()=>verify({...bare,items:[pin]}),/清单/)
+ assert.throws(()=>k.reveal(r,'发束','发束',bare),/不同的配件/)
+ assert.throws(()=>verify({...bare,arm:7}),/臂型/)
+ for(const [i,edit,error] of [[0,mark(2,'111111ff'),/超出/],[1,mark(3,'111111ff'),/超出/],[1,mark(2,'77777700'),/完全透明/]]){
+  const invalid=structuredClone(bare)
+  invalid.items[i].edits.push(edit)
+  assert.throws(()=>verify(invalid),error)
+ }
+ const changed=structuredClone(bare)
+ changed.items[1].edits[0][3]='aaaaaaff'
+ assert.throws(()=>verify(changed),/可见格/)
+ const different=structuredClone(bare)
+ different.faces['head.0.f'][0]=Array(8).fill('ffffffff').join(' ')
+ assert.throws(()=>verify(different),/底稿/)
+ assert.equal(k.review({}).length,6)
+ assert(!k.review(r).some(x=>x.recorded))
+ r.decision.review.movement='右转露出接缝'
+ assert.deepEqual(k.review(r).filter(x=>x.recorded).map(x=>x.key),['movement'])
+ console.log('arm',arm,'reveal, review and negative controls OK')
+}
