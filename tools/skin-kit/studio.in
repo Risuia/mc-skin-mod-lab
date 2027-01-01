@@ -1,0 +1,267 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>皮肤试衣间 · 角色分层与动态对照</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f3ef;color:#48383a;font:15px/1.55 'Microsoft YaHei',sans-serif;margin:0 auto;padding:18px;max-width:1060px}header,nav,footer,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:24px}small{color:#725f5b}nav,.bar{margin:12px 0}button,select{font:inherit;color:inherit;border:1px solid #cbbdb4;background:transparent;border-radius:6px;padding:6px 13px;cursor:pointer}button:hover{border-color:#804042}button.sel,#play{background:#793940;color:white;border-color:#793940}select{max-width:100%;background:#fffefa}main{display:grid;grid-template-columns:1fr 1fr;gap:3px;touch-action:pan-y;user-select:none;cursor:grab}article{background:#d4d4d1;text-align:center;min-width:0;overflow:hidden}main.fp article{background:#7a8884}main.dark article{background:#35313a}h2{font-size:17px;letter-spacing:.08em;padding:7px;margin:0;background:#ebe5df}article:first-child h2{color:#913b44}canvas{display:block;width:100%;height:min(51vh,68vw,560px);image-rendering:pixelated}main.fp canvas{height:min(32vw,340px)}[hidden]{display:none!important}input{accent-color:#793940;min-width:50px;flex:1}output{min-width:44px}footer{margin-top:15px;border-top:1px solid #d8c9bf;padding-top:12px}#phase{flex:1;min-width:210px;display:flex;align-items:center;gap:5px}#view{flex:1}label{white-space:nowrap} @media(max-width:650px){body{padding:10px;font-size:13px}button,select{padding:5px 8px}h1{font-size:20px}h2{font-size:14px}nav,.bar{gap:5px}#phase{min-width:158px}#view{min-width:116px}output{min-width:34px}}
+#top{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#top select{flex:1;min-width:140px}#region{color:#752c36;font-weight:bold}#note{background:#ede7de;padding:9px 14px;margin:9px 0;font-size:14px;border-left:3px solid #ab7658;line-height:1.6}#stage h2{color:#513a39} @media(max-width:600px){#note{font-size:12px}#top select{font-size:12px;padding:6px 2px}#compare{flex:1.35}}main.legacy canvas{aspect-ratio:16/9;height:auto}main.fp:not(.legacy) canvas{height:auto;aspect-ratio:525/344}#blind{color:#fff;background:#7a4340}#blind.sel{background:#47353b}#result{font-size:14px;padding:8px 0}#choices{margin:5px 0}#choices button{flex:1}#choices button.sel{background:#653441;color:white}#top select{max-width:100%}body.blind #note{display:none}body.blind h2{background:#ece8e3;color:#523c37} @media(max-width:550px){#blind{font-size:12px}#top{flex-wrap:wrap}#top select{min-width:120px}} body{max-width:1240px}#stage.trio{grid-template-columns:repeat(3,1fr)}#stage.trio:not(.fp) canvas{height:min(48vh,46vw,510px)}#stage.trio article:nth-child(2) h2{background:#385854;color:#fff}#kit{border-block:1px solid #d5cdc6;padding:8px 0;gap:7px}#kit button{padding:4px 10px}#kit button.sel{background:#375752;border-color:#375752}#kit a{background:#874032;border-radius:5px;padding:5px 12px;text-decoration:none;color:white;margin-left:auto;font-size:14px}.blind #kit,.blind #note{display:none}#top #compare{flex:1.2}#stage:not(.fp).close canvas{height:min(43vh,33vw)}@media(max-width:650px){#stage.trio h2{font-size:12px;padding:5px 1px;letter-spacing:0}#top #compare{min-width:170px}#kit{gap:4px}#kit button{padding:4px 7px}#kit a{font-size:12px}#kit strong{width:100%}#stage.trio:not(.fp) canvas{height:42vw}}#stage.solo{grid-template-columns:1fr}#stage.solo article{max-width:780px;width:100%;margin:auto}.blind #load{display:none}#load{padding:8px 0;margin:5px 0}#load label{cursor:pointer;background:#355854;color:white;padding:6px 13px;border-radius:6px}#load select{max-width:40%}#kit strong{white-space:normal;overflow-wrap:anywhere}#msg{overflow-wrap:anywhere}h2{overflow-wrap:anywhere}</style><header><h1>皮肤试衣间　<small>角色分层与动态对照</small></h1><small>64 × 64　·　离线</small></header>
+<nav id="load"><select id="slot" aria-label="导入位置"><option value="live">替换当前稿</option><option value="old">替换前稿</option><option value="ref">替换参照</option></select><select id="width" aria-label="臂宽"><option value="3">细臂 Slim</option><option value="4">宽臂 Classic</option></select><label for="file" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">载入 PNG</label><input id="file" type="file" accept="image/png" hidden><button id="undo">恢复初始稿</button><small id="msg" role="status">整张 PNG 可试穿。拆装配饰需要分件源稿。</small></nav><div id="top"><select id="compare" aria-label="对照版本"></select><select id="region" aria-label="部位"><option value="">按部位查看</option></select><button id="blind">打乱盲选</button></div><p id="note">选择部位可直接定位到相应动作和图层。拖动画面可同步旋转。</p><nav id="modes"><button>多角度</button><button>动作</button><button>第一人称</button><select id="view" aria-label="姿势与角度"></select><button id="apart">拆开四肢</button><button id="bg">深色底</button></nav>
+<nav id="kit"><strong id="kitname"></strong><a id="save" download>导出当前稿 PNG</a></nav><main id="stage"><article><h2></h2><canvas></canvas></article><article><h2></h2><canvas></canvas></article><article><h2></h2><canvas></canvas></article></main><div id="choices" class="bar" hidden><button>偏左</button><button>难分</button><button>偏右</button></div><div id="result" hidden></div>
+<div class="bar" id="action"><button id="play">播放</button><div id="phase">动作进度<input id="time" type="range" min=0 max=1000 value=250 aria-label="动作进度"><output id="tval"></output></div><select id="speed" aria-label="播放速度"><option value=".4">慢速</option><option selected value="1">常速</option></select></div>
+<div class="bar"><label for="yaw" id="ylabel">绕人物旋转</label><input id="yaw" type="range" min="-180" max="180"><output id="yv"></output><button id="reset">复位</button></div>
+<nav id="focus"><button>全身</button><button>头部</button><button>胸肩</button><button>腰与裙摆</button><button>鞋袜</button></nav>
+<nav id="layers"><button>两层叠加</button><button>只看底层</button><button>只看外层</button><button>关闭躯干外层</button></nav>
+<footer><small>切换到两款对照可打乱盲选。配件只作用于当前稿。导出保留完整图层，图层检查开关只影响预览。左右拖动可同步调整视角。动作和第一人称都可播放、暂停或拖动进度条。局部放大固定画面位置，手脚可能移出画面。近景用于检查细节，空手挥动参考 Java 1.8.9 的动作公式。所有画面均为贴图模拟，未加载客户端或模组。</small></footer>
+<script>
+const DATA=INSERT_WORKSPACE,models={}
+// Legacy empty-hand study. Reference pose and phase from the 1.8.9 ItemRenderer. Slim model, assumed 70-degree vertical FOV.
+function handView(phase,side=2,fov=70,drop=0){let a=Array(17).fill(0);a[12]=a[13]=.5;a[10]=side;a[11]=.5/Math.tan(fov*Math.PI/360);a[16]={phase,drop};return a}
+function handPoint(x,y,z,angles){
+ const {phase:t,drop}=angles[16],h=angles[10]===3?-1:1,pi=Math.PI,v=Math.sin(Math.sqrt(t)*pi),r=pi/180
+ function turn(a,b,d){let c=Math.cos(d*r),s=Math.sin(d*r);return [a*c-b*s,a*s+b*c]}
+ let X=5.6+h*x/16,Y=(y-7.5)/16,Z=-z/16
+ ;[Z,X]=turn(Z,X,-135);[Y,Z]=turn(Y,Z,200);[X,Y]=turn(X,Y,120)
+ ;[X,Y]=turn(X-1,Y+3.6,-20*Math.sin(pi*t*t));[Z,X]=turn(Z+3.5,X,45+70*v)
+ let u=X+.64-.3*v,b=Y-.6-.6*drop+.4*Math.sin(2*pi*Math.sqrt(t)),d=.72-Z+.4*Math.sin(pi*t)
+ return [-16*h*u,4.2-16*b,3.8+16*d]
+}
+function model(im,w){
+ let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d');g.drawImage(im,0,0)
+ let px=g.getImageData(0,0,64,64).data,faces=[]
+ function box(x,y,W,H,D,u,v,U,V){
+  for(let l=0;l<2;l++){
+   let k=l?(D===8 ? .5 : .25):0,half=W/2+k,z=D/2+k,tx=l?U:u,ty=(l?V:v)+D
+   for(let [x1,z1,x2,z2,du,width] of [[-half,z,half,z,D,W],[half,z,half,-z,D+W,D],[half,-z,-half,-z,D*2+W,W],[-half,-z,-half,z,0,D]])
+    faces.push({arm:Math.abs(x)>4,x1:x1+x,z1,x2:x2+x,z2,u:tx+du,v:ty,width,H,y:y-k,h:H+2*k,l})
+  }
+ }
+ box(0,0,8,8,8,0,0,32,0);box(0,8,8,12,4,16,16,16,32)
+ box(-4-w/2,8,w,12,4,40,16,40,32);box(4+w/2,8,w,12,4,32,48,48,48)
+ box(-2,20,4,12,4,0,16,0,32);box(2,20,4,12,4,16,48,0,48)
+ return {px,faces}
+}
+function poseView(canvas,id,angles,view,turn,down,mask){
+ const {px,faces}=models[id],W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d'),buf=ctx.createImageData(W,H),dst=buf.data,Z=new Float32Array(W*H).fill(Infinity),R=Math.PI/180
+ const co=Math.cos(turn*R),si=Math.sin(turn*R),cp=Math.cos(down*R),sp=Math.sin(down*R)
+ const origin=3.8,focal=H*(angles[11]||.72)
+ function project([x,y,z,u,v]){
+  if(view){
+   let j=y-4.2,k=z-origin,d=j*sp+k*cp
+   return [W*(angles[12]??.5)-x*focal/d,H*(angles[13]??.5)+(j*cp-k*sp)*focal/d,1/d,u,v]
+  }
+  const tilt=R*(angles[6]||0),A=Math.cos(tilt),B=Math.sin(tilt),d=x*si+z*co
+  return [W*.5+(x*co-z*si)*H/36, H*.5+((y-16)*A+d*B)*H/36,1,u,v,40-d*A+(y-16)*B]
+ }
+ function tri(a,b,c,l,light){
+  let ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx
+  if(Math.abs(det)<1e-7)return
+  const left=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),right=Math.min(W,Math.ceil(Math.max(a[0],b[0],c[0])))
+  const top=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),bottom=Math.min(H,Math.ceil(Math.max(a[1],b[1],c[1])))
+  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+   let X=x+.5-a[0],Y=y+.5-a[1],j=(X*by-Y*bx)/det,k=(ax*Y-ay*X)/det,i=1-j-k
+   if(i< -1e-7||j< -1e-7||k< -1e-7)continue
+   let n=y*W+x,d
+   if(view){i*=a[2];j*=b[2];k*=c[2];d=1/(i+j+k);i*=d;j*=d;k*=d}
+   else d=i*a[5]+j*b[5]+k*c[5]
+   if(d>Z[n]+.00001)continue
+   let p=(Math.floor(i*a[4]+j*b[4]+k*c[4])*64+Math.floor(i*a[3]+j*b[3]+k*c[3]))*4
+   let alpha=l?px[p+3]/255:1
+   if(!alpha)continue
+   let q=4*n,B=(1-alpha)*dst[q+3]/255
+   for(let h=0;h<3;h++)dst[q+h]=(px[p+h]*light*alpha+dst[q+h]*B)/(alpha+B)
+   Z[n]=d;dst[q+3]=(alpha+B)*255
+  }
+ }
+ function quad(a,b,c,u,v,w,h,l,shade){
+  let fourth=b.map((q,j)=>q+c[j]-a[j]),x=u+.0001,y=v+.0001,X=u+w-.0001,Y=v+h-.0001
+  let pts=[[...a,x,y],[...b,X,y],[...fourth,X,Y],[...c,x,Y]]
+  if(view){
+   let clip=[],z=p=>(p[1]-4.2)*sp+(p[2]-origin)*cp-.35
+   for(let j=0;j<4;j++){let A=pts[j],B=pts[(j+1)%4],da=z(A),db=z(B)
+    if(da>=0)clip.push(A)
+    if((da>=0)!=(db>=0))clip.push(A.map((r,k)=>r+(B[k]-r)*da/(da-db)))
+   }
+   pts=clip
+  }
+  const p=pts.map(project)
+  for(let k=2;k<p.length;k++)tri(p[0],p[k-1],p[k],l,shade)
+ }
+ for(let l=mask===-1?1:0;l<2;l++)for(let part=view?1:0;part<6;part++){
+  if(view&&angles[10]&&part!==angles[10])continue
+  if(l&&!(mask&[1,2,4,4,8,8][part]))continue
+  const start=part*8+l*4,F=faces[start],D=faces[start+1].width,pivot=part>=4?20:part===0?8:10,
+   t=R*[-(angles[8]||0),0,angles[0],angles[1],angles[2],angles[7]??-angles[2]][part],s=Math.sin(t),c=Math.cos(t),
+   rot=R*(part===0?(angles[5]||0):part===2?angles[3]:part===3?-angles[4]:0),cs=Math.cos(rot),sn=Math.sin(rot),cx=(F.x1+F.x2)*.5
+  function point(x,y,z){if(view&&angles[16])return handPoint(x,y,z,angles);let Y=pivot+(y-pivot)*c-z*s,K=(y-pivot)*s+z*c
+   const X=cx+(x-cx)*cs+K*sn,Z0=K*cs-(x-cx)*sn,roll=part===2?-(angles[9]||0)*R:part===3?(angles[14]||0)*R:0
+   let fx=cx+(X-cx)*Math.cos(roll)+(Y-pivot)*Math.sin(roll),fy=pivot-(X-cx)*Math.sin(roll)+(Y-pivot)*Math.cos(roll)
+   let bend=part<4?(angles[15]||0)*R:0
+   if(!view&&separate){if(part===2||part===3)fx+=part===2?-3:3;if(part>=4){fx+=part===4?-1:1;fy+=1}}
+   return [fx,20+(fy-20)*Math.cos(bend)+Z0*Math.sin(bend),Z0*Math.cos(bend)-(fy-20)*Math.sin(bend)]
+  }
+  for(let j=0;j<4;j++){
+   const f=faces[start+j]
+   quad(point(f.x1,f.y,f.z1),point(f.x2,f.y,f.z2),point(f.x1,f.y+f.h,f.z1),f.u,f.v,f.width,f.H,l,[1,.91,.96,.91][j])
+  }
+  let {x1,x2,y,h,z1:z,u,v,width:w}=F
+  quad(point(x1,y,-z),point(x2,y,-z),point(x1,y,z),u,v-D,w,D,l,1)
+  quad(point(x1,y+h,-z),point(x2,y+h,-z),point(x1,y+h,z),u+w,v-D,w,D,l,.88)
+ }
+ ctx.putImageData(buf,0,0)
+}
+
+const angles=[["正面",0],["背面",180],["右前方",-42],["左前方",42],["右侧",-90],["左侧",90],["右后方",-139],["左后方",139],["俯视 · 发顶与肩部",-25,[0,0,0,0,0,0,40]],["仰视 · 下摆与鞋底",35,[0,0,0,0,0,0,-29]]],motion=[["左脚向前",-30,[36,-36,-39,0,0]],["右脚向前",30,[-36,36,39,0,0]],["侧面奔跑",-75,[59,-57,-58,0,0,0,4,null,3,0,0,0,0,0,0,9]],["背面奔跑",155,[-53,55,57,0,0,-16,6,null,0,0,0,0,0,0,0,9]],["右臂前伸",34,[79,-12,12,12,0,-9,4]],["左臂上举",-26,[-8,134,7,0,0,9,0,null,-6,0,0,0,0,0,-30]],["双臂前伸",-34,[87,87,0,6,6,5,10]],["回头 · 迈步",148,[28,-26,-31,0,0,60,6]],["前倾 · 低头",47,[19,22,14,0,0,-12,5,null,6,0,0,0,0,0,0,23]],["坐姿 · 侧看",-50,[10,12,86,0,0,-24,10,86,0,8,0,0,0,0,8]]],hands=[["右手 · 微抬",[65,12,49,1.02,0.3,0.32,2]],["右手 · 前伸",[74,18,50,1.33,0.33,0.28,2]],["右手 · 向内挥",[84,30,45,1.25,0.34,0.26,2]],["右臂 · 低头看袖身",[51,19,68,1.08,0.25,0.23,2]],["左手 · 前伸",[70,16,53,1.14,0.68,0.33,3]],["双臂 · 平举",[68,16,53,0.98,0.5,0.3,0]]]
+function pov([a,rot,d,f,x,y,side]){return [[a,a,0,rot,rot,0,0,0,0,0,side,f,x,y],d]}
+
+const $=s=>document.getElementById(s),cvs=[...document.querySelectorAll('canvas')],sel=$('view'),stage=$('stage'),yaw=$('yaw'),T=$('time'),sets=[angles,motion,hands]
+let separate=false,mode=0,focusIndex=0,layer=0,playing=false,loaded=false,clock=0
+const choose=(id,i)=>[...$(id).querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('sel',j===i))
+function poseAt(j,entry){
+ const a=(entry[2]||[0,0,0,0,0]).slice(),p=2*Math.PI*T.value/1000
+ if(mode!==1)return a
+ if(j===11){a[5]=Math.sin(p)*55;a[8]=Math.sin(2*p)*11; for(let k=0;k<3;k++)a[k]*=Math.sin(2*p);return a}
+ if(j<=3||j===7){let t=Math.sin(p);for(let k=0;k<3;k++)a[k]*=t}
+ else {let t=(1+Math.sin(p))/2;for(let k of [0,1,2,3,4,7,8,9,14,15])if(a[k]!=null)a[k]*=t}
+ return a
+}
+function armAt([a,r,d,f,x,y,side]){
+ let p=2*Math.PI*(T.value-250)/1000,t=Math.sin(p),q=(1-Math.cos(p))*.5
+ return pov([a+6*t-4*q,r+4*t-2*q,d-3*t+2*q,f-.045*q,x+(side===3?-.02:.02)*t,y+.035*q,side])
+}
+function drawPair(){
+ if(!loaded)return
+ stage.classList.toggle('close',!!focusIndex)
+ const i=+sel.value,entry=sets[mode][i],fp=mode===2,legacy=fp&&i>=6,pair=legacy?[handView(+T.value/1000,entry[1][0],+yaw.value),0]:fp?armAt(entry[1]):null,a=fp?pair[0]:poseAt(i,entry),y=+yaw.value,mask=[15,0,-1,13][layer]
+ $('yv').textContent=y+'°';$('tval').textContent=Math.round(T.value/10)+'%'
+ for(let j=0;j<pairIDs().length;j++){
+ let c=cvs[j],id=pairIDs()[j]
+ const z=fp?1:[1,2.65,2.15,2.15,2.22][focusIndex],center=fp?16:[16,4,12,18,26][focusIndex]
+ let h=Math.round((fp?344:486)*z),w=Math.round((legacy?612:fp?525:486*c.clientWidth/Math.max(c.clientHeight,1)))
+ if(c.width!==w||c.height!==Math.round(h/z)){c.width=w;c.height=Math.round(h/z)}
+ let b=j?buf1:buf0
+ if(b.width!==w||b.height!==h){b.width=w;b.height=h}
+ poseView(b,id,a,fp,fp?0:y,legacy?0:fp?pair[1]+y:0,mask)
+ let g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(b,0,Math.round(c.height/2-(center+2)*h/36))
+ }
+}
+const buf0=document.createElement('canvas'),buf1=document.createElement('canvas')
+function stop(){playing=false;$('play').textContent='播放'}
+function tick(t){if(!playing)return
+ if(t-clock>=38){T.value=(+T.value+Math.round(Math.min(100,t-clock)*Number($('speed').value)*(+sel.value<4?1.2:.68)))%1000;clock=t;drawPair()}
+ requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(playing)return stop();clock=performance.now();playing=true;$('play').textContent='暂停';requestAnimationFrame(tick)}
+T.oninput=()=>{stop();drawPair()};yaw.oninput=drawPair
+function splitPose(v){separate=v;$('apart').classList.toggle('sel',v);$('apart').textContent=v?'合拢四肢':'拆开四肢'}
+$('apart').onclick=()=>{splitPose(!separate);drawPair()}
+function reset(){
+ splitPose(false);$('apart').hidden=mode===2
+ stop();let fp=mode===2
+ let legacy=fp&&+sel.value>=6;stage.classList.toggle('legacy',legacy)
+ $('ylabel').textContent=legacy?'垂直视场角':fp?'俯角微调':'绕人物旋转'
+ yaw.min=legacy?55:fp?-14:-180;yaw.max=legacy?90:fp?14:180
+ let data=sets[mode][+sel.value];yaw.value=legacy?70:fp?0:data[1];T.value=legacy?0:250
+ focusIndex=0;choose('focus',0);layer=0;choose('layers',0);drawPair()
+}
+function setMode(i){
+ mode=i;choose('modes',i);sel.replaceChildren()
+ sets[i].forEach((row,n)=>sel.add(new Option(row[0],n)))
+ $('action').hidden=i===0;$('focus').hidden=i===2;stage.classList.toggle('fp',i===2)
+ $('ylabel').textContent=i===2?'俯角微调':'绕人物旋转'; reset()
+}
+sel.onchange=()=>{manual();reset()};$('reset').onclick=reset
+function manual(){$('region').value='';$('note').textContent='自由对照　·　选择上方部位可返回对应说明。'}
+$('modes').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'&&e.target.id!=='bg')manual()})
+for(let [group,fn]of [['modes',setMode],['focus',i=>{focusIndex=i;drawPair()}],['layers',i=>{layer=i;drawPair()}]]){
+ [...$(group).querySelectorAll('button')].slice(0,group==='modes'?3:5).forEach((b,i)=>b.onclick=()=>{choose(group,i);fn(i)})
+}
+$('bg').onclick=()=>$('bg').textContent=stage.classList.toggle('dark')?'浅色底':'深色底'
+let start;stage.onpointerdown=e=>{start=[e.clientX,+yaw.value];stage.setPointerCapture(e.pointerId)}
+stage.onlostpointercapture=()=>start=null
+stage.onpointermove=e=>{if(!start)return;let n=start[1]+Math.round((e.clientX-start[0])*(mode===2?.08:.65));yaw.value=mode===2?n:((n+180)%360+360)%360-180;drawPair()}
+window.onresize=drawPair
+let refs=[...(DATA.refs||[])],current=DATA.current
+let versions=[],tags={},active=[],custom=false
+const mounts={head:'头部',body:'躯干',ra:'右袖',la:'左袖',rl:'右腿',ll:'左腿'}
+function paint(){
+ let raw=new Uint8ClampedArray(models.bare.px)
+ for(let [j,it] of DATA.items.entries())if(active[j])for(let [offset,code] of it.points)raw.set(code.match(/../g).map(v=>parseInt(v,16)),offset)
+ let c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').putImageData(new ImageData(raw,64,64),0,0)
+ models.live={px:raw,faces:models.bare.faces}
+ $('save').href=active.every(Boolean)?current.url:c.toDataURL()
+}
+function update(){
+ if(!custom)paint()
+ else {models.live=models.full;$('save').href=current.url}
+ $('save').download='Skin-'+(custom?'input':active.map(n=>+n).join('')||'base')+'.png'
+ hideResult();drawPair()
+}
+function kit(){
+ $('kit').querySelectorAll('button').forEach(b=>b.remove())
+ $('kitname').textContent=current.name+' · '+(current.arm===3?'细臂':'宽臂')
+ if(!custom){
+ active=DATA.items.map(()=>true)
+ DATA.items.forEach((it,j)=>{
+ let b=document.createElement('button');b.textContent=it.name;b.title=mounts[it.mount]+'外层 · '+it.points.length+' 格';b.className='sel';b.setAttribute('aria-pressed','true')
+ b.onclick=()=>{active[j]=!active[j];b.classList.toggle('sel',active[j]);b.setAttribute('aria-pressed',String(active[j]));update()}
+ $('kit').insertBefore(b,$('save'))
+ })
+ }
+}
+function pairs(){
+ tags={old:refs[0]?.name,live:current.name,ref:refs[1]?.name,full:'全配件',bare:'无配件'}
+ versions=[]
+ if(refs.length===2)versions.push(['old','live','ref'])
+ if(refs[0])versions.push(['old','live'])
+ if(refs[1])versions.push(['live','ref'])
+ if(!custom&&DATA.items.length)versions.push(['full','live'],['bare','live'])
+ versions.push(['live'])
+ $('compare').replaceChildren();versions.forEach((row,i)=>$('compare').add(new Option(row.map(k=>k==='live'?'当前稿':tags[k]).join(' ／ '),i)))
+ $('compare').value='0'
+}
+async function loadSkin(obj){
+ const im=new Image;im.src=obj.url;await im.decode()
+ if(im.width!==64||im.height!==64)throw Error('请使用 64 × 64 的 PNG 皮肤')
+ return model(im,obj.arm)
+}
+function setLive(){kit();pairs();update();$('compare').onchange()}
+async function importSkin(file){
+ if(!file)return
+ try{
+ if(!/\.png$/i.test(file.name)||file.size>3000000)throw Error('请选择小于 3 MB 的 PNG')
+ let url=await new Promise((ok,no)=>{let r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})
+ if(!url.startsWith('data:image/png;base64,iVBORw0KGgo'))throw Error('需要 PNG 格式')
+ let slot=$('slot').value,obj={name:file.name.replace(/\.png$/i,''),arm:+$('width').value,url}
+ let md=await loadSkin(obj)
+ if(slot==='live'){current=obj;models.full=md;custom=true;setLive()}
+ else {let index=slot==='old'||!refs.length?0:1;refs[index]=obj;models[index?'ref':'old']=md;pairs();$('compare').onchange()}
+ $('msg').textContent='已载入 '+obj.name+'，仅在本机使用。'
+ }catch(e){$('msg').textContent=e.message||'无法读取'}
+ finally{$('file').value=''}
+}
+$('file').onchange=e=>importSkin(e.target.files[0]);$('undo').onclick=()=>location.reload()
+let shuffled=null,choice=null
+function pairIDs(){return shuffled||versions[+$('compare').value]}
+function labels(){let ids=pairIDs(),n=ids.length;stage.classList.toggle('trio',n===3);stage.classList.toggle('solo',n===1);$('blind').hidden=n!==2;cvs.forEach((c,j)=>{c.parentElement.hidden=j>=n;c.previousElementSibling.textContent=j>=n?'':shuffled?['A','B'][j]:tags[ids[j]]})}
+function hideResult(){$('result').hidden=true}
+$('blind').onclick=()=>{
+ if(!shuffled){shuffled=versions[+$('compare').value].slice();if(Math.random()<.5)shuffled.reverse();choice=null;choose('choices',-1);hideResult()}
+ else{
+ let names=shuffled.map(v=>tags[v]);$('result').hidden=false;$('result').textContent='A 为'+names[0]+'，B 为'+names[1]+(choice===null?'。':choice===1?'。你觉得难分。':'。你偏向'+names[choice/2]+'。')
+ shuffled=null
+ }
+ $('choices').hidden=!shuffled;$('compare').hidden=!!shuffled;$('blind').textContent=shuffled?'揭晓版本':'打乱盲选';document.body.classList.toggle('blind',!!shuffled);labels();drawPair()
+}
+;[...$('choices').children].forEach((b,i)=>b.onclick=()=>{choice=i;choose('choices',i)})
+hands.push(['空手挥动 · 右手',[2]],['空手挥动 · 左手',[3]])
+motion.push(['走动中转头',-28,[40,-40,-42,0,0,0,5,null,0,0,0,0,0,0,0,4]])
+
+angles.push(['抬头看下巴',-14,[0,0,0,0,0,12,0,null,-45]],['后侧抬脚',135,[-28,28,43,0,0,0,-17]])
+motion.push(['右臂高举',38,[132,-7,8,4,0,14,4,null,0,-14]])
+const notes=[["缩小看全身",0,0,0,0,"先辨认人物，再看脸、领口和腰线。检查有没有抢走视线的孤立亮点。"],["后脑与背面",0,1,0,0,"后发和衣背分别朝向哪里？转身时，发尾会不会随躯干拉开？"],["发顶",0,8,1,0,"检查发旋、发饰和顶面接缝。"],["胸前穿戴",0,3,2,0,"从颈部往下读，分清领片、领带、前发和包带的遮挡顺序。"],["右手近景",2,3,0,0,"看袖缘转角、手背和露肤边界。"],["空手挥动",2,6,0,0,"拖动进度，分别看握拳的尖端、前侧和外侧。"],["抬臂查缝",1,5,0,0,"检查袖内侧、衣身侧面和腰线。再合拢四肢看正常比例。"],["侧跑与腰胯",1,2,0,0,"看包、裙边、腰饰会不会被抬起的腿带走。"],["腿内侧与鞋口",0,11,4,0,"换脚后袜口和鞋尖还分得开吗？"],["单看外层",0,6,0,2,"按依附部位检查外层，避免把同样的颜色重复涂满。"],["转身迈步",1,7,0,0,"观察转头时肩颈与后发是否自然。"],["左手近景",2,4,0,0,"检查惯用手切换和左右不对称的设计。"],["只看底层",0,0,0,1,"关掉外层后，底下的衣料和身体是否完整？"],["全身步态",1,0,0,0,"播放后左右拖动画面。小图、大图和运动时都要认得出角色。"]]
+;[...$('compare').options].forEach((o,i)=>o.value=i)
+notes.forEach(([s],i)=>$('region').add(new Option(String(i+1).padStart(2,'0')+'　'+s,i)))
+$('compare').onchange=()=>{hideResult();labels();drawPair()}
+$('region').onchange=()=>{
+ if($('region').value===''){reset();$('note').textContent='选择部位可直接定位到相应动作和图层。';return}
+ let [s,m,index,f,l,body]=notes[+$('region').value];setMode(m);sel.value=index;reset();if(+$('region').value===6)splitPose(true);focusIndex=f;layer=l;choose('layers',l);choose('focus',f);$('note').textContent=body;drawPair()
+}
+Promise.all([current,DATA.plain,...refs].map(loadSkin)).then(([a,b,c,d])=>{Object.assign(models,{full:a,bare:b,old:c,ref:d});setLive();loaded=true;$('region').value='13';$('region').onchange()}).catch(e=>$('msg').textContent=e.message)
+</script></html>

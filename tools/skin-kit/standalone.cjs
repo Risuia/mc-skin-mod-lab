@@ -1,0 +1,6 @@
+const fs=require('fs'),p=require('path')
+const root=__dirname,read=f=>fs.readFileSync(f,'utf8'),source=f=>read(p.join(root,f))
+const lib=p.dirname(require.resolve('pngjs')),license=read(p.join(lib,'../LICENSE'))
+const modules=fs.readdirSync(lib).filter(f=>f.endsWith('.js')).map(f=>JSON.stringify('./'+f.slice(0,-3))+':function(module,exports,require){\n'+read(p.join(lib,f))+'\n}').join(',\n')
+const code=source('skin.cjs').replace("require('pngjs')","use('./png')").replace("fs.readFileSync(path.join(__dirname,'studio.in'),'utf8')",()=>JSON.stringify(source('studio.in'))).replace("fs.readFileSync(path.join(__dirname,'workflow.md'),'utf8')",()=>JSON.stringify(source('workflow.md')))
+fs.writeFileSync(process.argv[2],"'use strict'\n// SkinKit · node SkinKit.cjs guide\n/* pngjs 7.0.0\n"+license+"\n*/\nconst lib={"+modules+"},cache={}\nfunction use(k){if(!Object.hasOwn(lib,k))return require(k);if(cache[k])return cache[k].exports;let m=cache[k]={exports:{}};lib[k](m,m.exports,use);return m.exports}\n"+code,{flag:'wx'})

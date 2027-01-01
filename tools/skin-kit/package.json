@@ -1,0 +1,11 @@
+{
+  "name": "mc-skin-kit",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "pngjs": "7.0.0"
+  }
+}
