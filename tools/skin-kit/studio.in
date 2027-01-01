@@ -198,11 +198,28 @@ function kit(){
  $('kitname').textContent=current.name+' · '+(current.arm===3?'细臂':'宽臂')
  if(!custom){
  active=DATA.items.map(()=>true)
+ const buttons=[],groups=new Map()
  DATA.items.forEach((it,j)=>{
  let b=document.createElement('button');b.textContent=it.name;b.title=mounts[it.mount]+'外层 · '+it.points.length+' 格';b.className='sel';b.setAttribute('aria-pressed','true')
- b.onclick=()=>{active[j]=!active[j];b.classList.toggle('sel',active[j]);b.setAttribute('aria-pressed',String(active[j]));update()}
+ buttons.push(b)
+ if(it.group){if(!groups.has(it.group))groups.set(it.group,{ids:[]});groups.get(it.group).ids.push(j)}
+ b.onclick=()=>{active[j]=!active[j];refresh();update()}
  $('kit').insertBefore(b,$('save'))
  })
+ for(let [label,item] of groups){
+  let b=document.createElement('button');b.dataset.garment=label;item.btn=b
+  b.onclick=()=>{let next=!item.ids.every(i=>active[i]);for(let i of item.ids)active[i]=next;refresh();update()}
+  $('kit').insertBefore(b,$('save'))
+ }
+ function refresh(){
+  buttons.forEach((b,j)=>{b.classList.toggle('sel',active[j]);b.setAttribute('aria-pressed',String(active[j]))})
+  for(let [label,{ids,btn}] of groups){
+   let on=ids.every(i=>active[i])
+   btn.textContent=(on?'卸下':'穿上')+label
+   btn.title=ids.map(i=>DATA.items[i].name).join(' · ')
+  }
+ }
+ refresh()
  }
 }
 function pairs(){

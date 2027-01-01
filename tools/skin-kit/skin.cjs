@@ -59,6 +59,7 @@ function compile(r){
  let claimed=new Map(),names=new Set()
  for(let it of r.items){
   assert(typeof it.name==='string'&&it.name.trim()&&!names.has(it.name),'配件名称重复或为空');names.add(it.name)
+  if(it.group!==undefined)assert(typeof it.group==='string'&&it.group.trim(),'衣装分组名为空')
   assert(it.edits.length,'空配件')
   for(let [id,x,y,rgba]of it.edits){
    assert(id.split('.')[0]===it.mount&&id.split('.')[1]==='1',it.name+' 越界 '+id)
@@ -100,9 +101,15 @@ function frozen(a,b,w,regions){
  return changes
 }
 function entry(name,arm,data){return {name,arm,url:'data:image/png;base64,'+png(data).toString('base64')}}
+// A garment can span independent joints. Individual edits must still stay on their own mount.
+function garmentOff(r,group){
+ const {compose}=compile(r)
+ assert(group&&r.items.some(it=>it.group===group),'未知衣装组')
+ return compose(r.items.flatMap((it,i)=>it.group===group?[]:[i]))
+}
 function build(r,out){
  let {compose,table:coords}=compile(r),all=r.items.map((_,i)=>i),data=compose(all)
- let pack={current:entry(r.name,r.arm,data),plain:entry(r.name,r.arm,compose([])),items:r.items.map(it=>({name:it.name,mount:it.mount,points:it.edits.map(([id,x,y,c])=>[layoutCache(id,y,x),c])}))}
+ let pack={current:entry(r.name,r.arm,data),plain:entry(r.name,r.arm,compose([])),items:r.items.map(it=>({name:it.name,mount:it.mount,group:it.group,points:it.edits.map(([id,x,y,c])=>[layoutCache(id,y,x),c])}))}
  function layoutCache(id,y,x){return coords[id][y][x]}
 
  let report={name:r.name,arm:r.arm,basePixels:Object.entries(coords).filter(([id])=>id.includes('.0.')).reduce((s,[,rows])=>s+rows.flat().length,0),items:r.items.map(it=>[it.name,it.mount,it.edits.length]),decision:r.decision}
@@ -132,9 +139,12 @@ function cli([command,...args]){
   let comparisons=[]
   while(refs.length){let [name,arm,src]=refs.splice(0,3);layout(+arm);comparisons.push(entry(name,+arm,read(src)))}
   studio(json(path.join(out,'model.json')),comparisons,f)
+ }else if(command==='off'){
+  const [file,group,out]=args
+  write(out,png(garmentOff(json(file),group)))
  }else if(command==='check'){
   let [prev,next,w,...regions]=args;console.log(frozen(read(prev),read(next),+w,regions))
- }else throw Error('init / accessory / build / studio / check 详见项目使用说明')
+ }else throw Error('init / accessory / build / studio / off / check 详见项目使用说明')
 }
-module.exports={layout,compile,init,diff,build,studio,frozen,compare,read,entry}
+module.exports={garmentOff,layout,compile,init,diff,build,studio,frozen,compare,read,entry}
 if(require.main===module)cli(process.argv.slice(2))

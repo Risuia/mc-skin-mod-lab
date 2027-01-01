@@ -22,3 +22,15 @@ for(let [arm,n] of [[3,1568],[4,1632]]){
  assert.throws(()=>k.compile(broken),/列宽/)
  console.log('arm',arm,'mesh, kit, freeze and negative controls OK')
 }
+
+{
+ const r=k.init('跨关节披风',4)
+ const piece=(name,mount,group)=>({name,mount,group,edits:[[mount+'.1.b',0,0,'698e5aff']]})
+ r.items=[piece('背片','body','披风'),piece('肩片','la','披风'),piece('发饰','head')]
+ const {compose}=k.compile(r)
+ assert.deepEqual(k.garmentOff(r,'披风'),compose([2]))
+ assert.throws(()=>k.garmentOff(r,'不存在'),/未知衣装组/)
+ r.items[0].group=' '
+ assert.throws(()=>k.compile(r),/分组名/)
+ console.log('linked garment removal preserves unrelated items')
+}
