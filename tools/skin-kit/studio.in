@@ -208,11 +208,11 @@ function kit(){
 function pairs(){
  tags={old:refs[0]?.name,live:current.name,ref:refs[1]?.name,full:'全配件',bare:'无配件'}
  versions=[]
- if(refs.length===2)versions.push(['old','live','ref'])
+ if(refs.length===2)versions.push(['old','ref','live'])
  if(refs[0])versions.push(['old','live'])
  if(refs[1])versions.push(['live','ref'])
- if(!custom&&DATA.items.length)versions.push(['full','live'],['bare','live'])
  versions.push(['live'])
+ if(!custom&&DATA.items.length)versions.push(['full','live'],['bare','live'])
  $('compare').replaceChildren();versions.forEach((row,i)=>$('compare').add(new Option(row.map(k=>k==='live'?'当前稿':tags[k]).join(' ／ '),i)))
  $('compare').value='0'
 }
@@ -263,5 +263,5 @@ $('region').onchange=()=>{
  if($('region').value===''){reset();$('note').textContent='选择部位可直接定位到相应动作和图层。';return}
  let [s,m,index,f,l,body]=notes[+$('region').value];setMode(m);sel.value=index;reset();if(+$('region').value===6)splitPose(true);focusIndex=f;layer=l;choose('layers',l);choose('focus',f);$('note').textContent=body;drawPair()
 }
-Promise.all([current,DATA.plain,...refs].map(loadSkin)).then(([a,b,c,d])=>{Object.assign(models,{full:a,bare:b,old:c,ref:d});setLive();loaded=true;$('region').value='13';$('region').onchange()}).catch(e=>$('msg').textContent=e.message)
+Promise.all([current,DATA.plain,...refs].map(loadSkin)).then(([a,b,c,d])=>{Object.assign(models,{full:a,bare:b,old:c,ref:d});$('width').value=String(current.arm);setLive();loaded=true;$('region').value='13';$('region').onchange()}).catch(e=>$('msg').textContent=e.message)
 </script></html>
